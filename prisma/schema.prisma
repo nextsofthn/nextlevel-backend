@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Empresa {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  rtn       String?
+  direccion String?
+  createdAt DateTime @default(now())
+  users     User[]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  password  String
+  role      Role     @default(ADMIN)
+  empresa   Empresa? @relation(fields: [empresaId], references: [id])
+  empresaId Int?
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  CAJERA
+  CONTABILIDAD
+}
+
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  rtn       String?
+  direccion String?
+  telefono  String?
+  email     String?
+  createdAt DateTime @default(now())
+}
+
+model Producto {
+  id          Int      @id @default(autoincrement())
+  sku         String?  @unique
+  nombre      String
+  descripcion String?
+  precioVenta Float
+  costo       Float?
+  stock       Int      @default(0)
+  stockMinimo Int      @default(0)
+  impuesto    Float    @default(0.15)
+  imagenUrl   String?
+  createdAt   DateTime @default(now())
+}
+
+model Factura {
+  id               Int      @id @default(autoincrement())
+  clienteId        Int?
+  cliente          Cliente? @relation(fields: [clienteId], references: [id])
+  items            Json
+  subtotal         Float
+  impuestos        Float
+  total            Float
+  cai              String?
+  numeroAutorizado String?
+  pdfUrl           String?
+  xmlUrl           String?
+  usuarioId        Int?
+  createdAt        DateTime @default(now())
+}
+
+model MovimientoInventario {
+  id         Int      @id @default(autoincrement())
+  productoId Int
+  producto   Producto @relation(fields: [productoId], references: [id])
+  tipo       String
+  cantidad   Int
+  referencia String?
+  usuarioId  Int?
+  createdAt  DateTime @default(now())
+}
+
+model Venta {
+  id         Int      @id @default(autoincrement())
+  facturaId  Int
+  productoId Int
+  cantidad   Int
+  precioUnit Float
+  totalLinea Float
+  createdAt  DateTime @default(now())
+}
